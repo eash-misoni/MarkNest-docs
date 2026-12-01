@@ -26,4 +26,18 @@ AWS側：FastAPI → PostgreSQL  （グループ設定一式のGET/PUT）
 </ul>
 <h2>モックで並行開発する</h2>
 <p>モデルや<a class="term-link" href="../terms/aws.html" title="用語解説：AWS">AWS</a>が未完成でも、<strong>公開<a class="term-link" href="../terms/function.html" title="用語解説：関数">関数</a>の入力・戻り値とエラー条件</strong>が定義されていれば、テスト用の固定レスポンスで<a class="term-link" href="../terms/ui.html" title="用語解説：UI（ユーザーインターフェース）">UI</a>を先に作れます。その際は「<a class="term-link" href="../terms/mock.html" title="用語解説：モック（mock）">モック</a>実行で成功」と「実サービスとの結合で成功」を明確に区別します。</p>
+<h2>実際にどこで動くか：U11の実行配置</h2>
+<p>以下は採用済みの実行配置です。前の図は論理上の責務を表しています。最終的な全体構成はまだ実装済みではありません。</p>
+<pre><code class="language-text">画面(UI)
+    ↓ 操作要求
+Offscreen Document（main・作業状態）
+    ├─ Service Worker → Chrome API
+    └─ Dedicated Worker → モデル計算
+    ↑ 結果を画面に渡す
+</code></pre>
+<p>Service Workerは画面を持たないイベント駆動の実行環境です。Chrome <a class="term-link" href="../terms/api.html" title="用語解説：API">API</a>を呼び、メッセージを受信します。使われない間はChromeが停止させるため、長期保持したい作業状態をグローバル変数に置きません。</p>
+<p>Offscreen Documentは画面に表示されない拡張機能のHTML文書です。DOMを利用でき、モデルWorkerを起動するなどの適切な理由で生成します。生存中は画面を閉じても処理・状態を保持できますが、永久に動作する保証はありません。拡張機能APIは基本的にchrome.runtimeに限定されるため、Bookmarks API等はService Workerへ限定要求を送ります。</p>
+<p>Dedicated Workerは重い計算を別の実行環境に分ける仕組みです。<a class="term-link" href="../terms/embedding.html" title="用語解説：Embedding（埋め込み表現）">Embedding</a>や分類の計算を担当します。非同期<a class="term-link" href="../terms/function.html" title="用語解説：関数">関数</a>にするだけでは重い同期計算が別スレッドで実行されるわけではありません。</p>
+<p>#18の読取確認では、PopupからService Workerへ取得要求を送り、bookmarkServiceがChromeのツリーを読み取ります。Popupから直接読み取ることも技術上は可能ですが、後続の実行構成と責務分担に合わせて限定窓口を使います。OffscreenやモデルWorkerは必要な<a class="term-link" href="../terms/issue.html" title="用語解説：Issue（イシュー）">Issue</a>で実装します。任意のAPI呼出しを許す汎用メッセージ窓口は作りません。</p>
+<p>詳細は <a href="https://github.com/eash-misoni/MarkNest/blob/main/docs/specs/r3-2026-11-16/実行配置・複数画面共有設計_2026-11-26.md">U11実行配置・複数画面共有設計</a> を参照します。</p>
 <nav class="footnav" aria-label="関連記事"><span><a href="specs.html">← 設計資料</a></span><span><a href="r3-rules.html">r3の重要ルール →</a></span></nav></article><footer class="footer">MarkNest Team Wiki v0.10 · r3仕様（2026-11-16） · ローカルHTML／用語ごとに独立ページ</footer></div></main></div><script src="../assets/site.js"></script></body></html>

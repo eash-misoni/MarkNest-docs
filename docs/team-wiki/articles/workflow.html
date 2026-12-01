@@ -30,4 +30,11 @@
 <h2>途中で進めなくなった場合</h2>
 <p>仕様が不明、依存先が未完成、テストが失敗して解決できないなどの場合は、原因・影響・必要な判断を<a class="term-link" href="../terms/issue.html" title="用語解説：Issue（イシュー）">Issue</a>に記録し、続行できないときは<a class="term-link" href="../terms/status.html" title="用語解説：Status（ステータス）">Status</a>を<a class="term-link" href="../terms/blocked.html" title="用語解説：Blocked（停止中）">Blocked</a>にします。詳しくは<a href="troubleshooting.html">困ったとき</a>を参照してください。</p>
 <p>各Statusの意味は<a href="../terms/status.html">Statusの用語解説</a>、管理AIの<a class="term-link" href="../terms/ready.html" title="用語解説：Ready（レディ）">Ready</a>補充や<a class="term-link" href="../terms/merge.html" title="用語解説：merge（マージ）">マージ</a>後の文書確認は<a href="ai-review.html">AIとレビュー</a>で確認できます。</p>
+<h2>開発試行から決めた実装の進め方</h2>
+<p><a class="term-link" href="../terms/issue.html" title="用語解説：Issue（イシュー）">Issue</a>の推奨実装手順は、部品を作る順序の案です。仕様・公開<a class="term-link" href="../terms/function.html" title="用語解説：関数">関数</a>の引数や戻り値は守りますが、補助関数の名前、ループや再帰、例外処理の具体的な書き方は担当者が判断します。関連テスト番号と期待結果を先に確認し、分からない仕様は相談します。</p>
+<p>作業<a class="term-link" href="../terms/branch.html" title="用語解説：ブランチ（branch）">ブランチ</a>を作成した直後に、必要なら <code>npm ci</code> を実行し、変更前の <code>npm run check</code> が成功するか確認します。変更前から失敗していた場合は、今回の実装が原因かどうかを区別して相談します。</p>
+<h2>並行開発と仮画面</h2>
+<p>動作確認だけの仮画面は、本番画面と分けて <code>extension/dev/&lt;用途&gt;/</code> に置きます。他担当のPopupや共通CSSを動作確認のためだけに書き換えません。純粋な<a class="term-link" href="../terms/function.html" title="用語解説：関数">関数</a>は自動テストだけで十分な場合もあります。</p>
+<p>仮画面は原則手動確認とし、不要なら<a class="term-link" href="../terms/merge.html" title="用語解説：merge（マージ）">マージ</a>前に削除します。後続担当も使う場合は<a class="term-link" href="../terms/pull-request.html" title="用語解説：Pull Request（PR）">PR</a>に用途・廃止条件を記載し、製品配布には含めません。ダミーデータで先行開発する本番画面は使い捨てではないため、主要な操作の自動テストを作ります。</p>
+<p>共通型は <code>extension/types.js</code> にまとめ、既存の型を検索してから追加します。既存の公開契約、manifestの権限、依存ライブラリ、共通画面等の他担当に影響する変更は相談します。独立開発した機能の接続は後続<a class="term-link" href="../terms/issue.html" title="用語解説：Issue（イシュー）">Issue</a>で扱います。</p>
 <nav class="footnav" aria-label="関連記事"><span><a href="first-task.html">← 最初の作業</a></span><span><a href="issues-and-prs.html">IssueとPR →</a></span></nav></article><footer class="footer">MarkNest Team Wiki v0.10 · r3仕様（2026-11-16） · ローカルHTML／用語ごとに独立ページ</footer></div></main></div><script src="../assets/site.js"></script></body></html>

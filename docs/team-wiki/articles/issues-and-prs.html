@@ -177,4 +177,15 @@ git push -u origin feat/issue-XX-short-description
 <p>マージされたら、受け入れ条件の確認と<a class="term-link" href="../terms/issue.html" title="用語解説：Issue（イシュー）">Issue</a>のClose／<a class="term-link" href="../terms/project.html" title="用語解説：Project（GitHub Projects）">Project</a>の<a class="term-link" href="../terms/done.html" title="用語解説：Done（受け入れ完了）">Done</a>を確認します。マージ済みでも受け入れ未完了なら、残る作業を明確にします。次の作業を始めるときは、未割り当て<a class="term-link" href="../terms/ready.html" title="用語解説：Ready（レディ）">Ready</a> Issueを選び、最新のmainから新しい<a class="term-link" href="../terms/branch.html" title="用語解説：ブランチ（branch）">ブランチ</a>を作ります。</p>
 <h2>困ったとき</h2>
 <p><a class="term-link" href="../terms/git.html" title="用語解説：Git">Git</a>コマンドのエラー、差分の衝突、<a class="term-link" href="../terms/ci.html" title="用語解説：CI（継続的インテグレーション）">CI</a>の失敗などで進めなくなったら、無理に上書きせず<a href="troubleshooting.html">困ったとき</a>を確認します。続行できない場合は<a class="term-link" href="../terms/issue.html" title="用語解説：Issue（イシュー）">Issue</a>に原因・影響・必要な判断を記録し、<a class="term-link" href="../terms/status.html" title="用語解説：Status（ステータス）">Status</a>を<a class="term-link" href="../terms/blocked.html" title="用語解説：Blocked（停止中）">Blocked</a>にします。秘密情報はログやスクリーンショットに含めないでください。</p>
+<h2>途中コミットとコンフリクト解消</h2>
+<p>1 <a class="term-link" href="../terms/issue.html" title="用語解説：Issue（イシュー）">Issue</a>につき1 <a class="term-link" href="../terms/pull-request.html" title="用語解説：Pull Request（PR）">PR</a>ですが、1<a class="term-link" href="../terms/commit.html" title="用語解説：commit（コミット）">コミット</a>に限定しません。動く区切りでテストしてコミット・<a class="term-link" href="../terms/push.html" title="用語解説：push（プッシュ）">push</a>し、次の作業を続けて構いません。既にpushした履歴は原則書き換えず、修正を新しいコミットで追加します。</p>
+<p>PR作成後に<a class="term-link" href="../terms/main.html" title="用語解説：mainブランチ">main</a>側も同じファイルを変更すると、<a class="term-link" href="../terms/conflict.html" title="用語解説：コンフリクト（競合）">コンフリクト</a>が起きる場合があります。まず作業<a class="term-link" href="../terms/branch.html" title="用語解説：ブランチ（branch）">ブランチ</a>にいて未コミット変更がないことを確認し、最新mainを取り込みます。</p>
+<pre><code class="language-bash">git status
+git fetch origin
+git merge origin/main
+git status
+</code></pre>
+<p>競合ファイルに表示された両方の変更を読み、必要な内容を残します。どちらかを無条件に捨てないでください。今回の<a class="term-link" href="../terms/merge.html" title="用語解説：merge（マージ）">マージ</a>操作ではoursは自分の作業ブランチ、theirsは取り込むmainです。意味を理解できない場合は相談します。競合解消を中止する場合は、マージ中であることを確認して <code>git merge --abort</code> を使用できます。</p>
+<p>編集して競合マーカーを取り除いた後、対象ファイルをgit addし、再度テストします。git statusで競合が残っていないことを確認してコミット・pushすると、既存PRが更新されます。レビュー結果も最新コミットに対するものか確認します。</p>
+<p>#18のPRではREADMEが双方で変更され、main側の文章が作業ブランチに含まれることを確認した上で作業側を採用しました。これはその差分に限った判断であり、一般的にoursを選べばよいという意味ではありません。</p>
 <nav class="footnav" aria-label="関連記事"><span><a href="workflow.html">← 開発フロー</a></span><span><a href="setup.html">ローカル環境 →</a></span></nav></article><footer class="footer">MarkNest Team Wiki v0.10 · r3仕様（2026-11-16） · ローカルHTML／用語ごとに独立ページ</footer></div></main></div><script src="../assets/site.js"></script></body></html>

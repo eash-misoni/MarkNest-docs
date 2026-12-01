@@ -38,4 +38,47 @@
 <li><strong>何が未決定か</strong>：r3総合ガイドの未確定事項。勝手に仕様として実装しない。</li>
 </ul>
 <p>資料が更新された場合は、担当Issue・PRに「どの章・関数・フィールドが変わったか」を残してください。<strong>設計書に存在することと、コードが動くことは別</strong>です。</p>
+<h2>テストをどこまで作るか</h2>
+<p>本番の分類判定・状態管理・データ変換は単体テストを優先します。Chrome <a class="term-link" href="../terms/api.html" title="用語解説：API">API</a>やDBなどの外部境界は<a class="term-link" href="../terms/mock.html" title="用語解説：モック（mock）">モック</a>やテスト専用実装を利用します。正式な画面では主要操作と結果を確認し、HTMLタグの細部やCSSクラス名までは固定しません。動作確認専用の仮画面は原則として手動確認で十分です。</p>
+<h2>テストの書き方：Node.js標準テスト</h2>
+<p>テストは準備（Arrange）、実行（Act）、検査（Assert）の順で考えます。設計済みの条件をすべて確認する場合はテスト名にCT番号、部分確認ならコメントに関連CT/ST番号を記載します。<a class="term-link" href="../terms/issue.html" title="用語解説：Issue（イシュー）">Issue</a>固有の補助テストにはIssue番号を付け、正式な番号がないものを無理にExcelへ追加しません。</p>
+<pre><code class="language-js">import assert from "node:assert/strict";
+import { test } from "node:test";
+
+test("例: 正常な計算", () =&gt; {
+    const a = 2;       // Arrange
+    const result = a + 3; // Act
+    assert.equal(result, 5); // Assert
+});
+</code></pre>
+<p><code>assert.equal</code> は値の一致、<code>assert.deepEqual</code> は配列やオブジェクトの内容、<code>assert.throws</code> は同期処理の例外、<code>assert.rejects</code> は非同期処理の失敗を検査します。以下はテスト機能を説明する例であり、正式なCT番号はありません。</p>
+<h3>外部処理をモックにする</h3>
+<p>Node.jsには通常Chromeの拡張機能<a class="term-link" href="../terms/api.html" title="用語解説：API">API</a>がありません。テスト用の偽物を <code>globalThis.chrome</code> に定義すると、本物の<a class="term-link" href="../terms/function.html" title="用語解説：関数">関数</a>をNode上で動かせます。テスト間で状態を混ぜないよう、テスト後に削除・復元します。下の例では <code>t</code> にNodeのTestContextが渡されます。</p>
+<pre><code class="language-js">test("例: API呼び出しを記録する", async (t) =&gt; {
+    globalThis.chrome = {
+        bookmarks: { getTree: t.mock.fn(async () =&gt; []) }
+    };
+    t.after(() =&gt; { delete globalThis.chrome; });
+    const tree = await chrome.bookmarks.getTree();
+    assert.deepEqual(tree, []);
+    assert.equal(chrome.bookmarks.getTree.mock.callCount(), 1);
+});
+</code></pre>
+<p>この例は<a class="term-link" href="../terms/mock.html" title="用語解説：モック（mock）">モック</a>の仕組みの説明です。実際のテストではモック自体ではなく、実装した公開関数やサービスを呼び出して結果を検査します。既存メソッドを監視・置換する <code>t.mock.method(object, "methodName", replacement)</code> の第一引数は対象オブジェクト、第二引数はメソッド名、第三引数は省略可能な代替関数です。テスト終了時に元のメソッドへ復元されます。ファイル全体の後片付けにはNode標準の <code>after()</code> も使用できます。</p>
+<h3>イベントと非同期処理</h3>
+<p>イベント登録のテストでは、偽物のaddListenerに渡された<a class="term-link" href="../terms/function.html" title="用語解説：関数">関数</a>を保存します。Service Workerをimportするとトップレベルの登録処理が実行され、listenerに本物の受信関数が入ります。Node側で直接呼び出してイベントを再現します。受信関数は<a class="term-link" href="../terms/mock.html" title="用語解説：モック（mock）">モック</a>ではありません。</p>
+<pre><code class="language-js">let listener;
+const mockEvent = {
+    addListener(handler) {
+        listener = handler;
+    }
+};
+// 本体が mockEvent.addListener(受信関数) を実行
+// その後、テストから listener(...) を呼ぶ
+</code></pre>
+<p>非同期応答ではPromiseのresolveを応答用コールバックとして渡して待つ方法があります。失敗系では<a class="term-link" href="../terms/api.html" title="用語解説：API">API</a>がrejectするように置き換え、例外やエラー応答が期待どおりか確認します。モック環境は既存テストやAIを参考にしてよく、何を偽物に置き換えて何を検査するのかを理解することが大切です。</p>
+<p>実際の参考ファイルは <a href="https://github.com/eash-misoni/MarkNest/blob/main/tests/bookmarkService.test.mjs">bookmarkService.test.mjs</a> と <a href="https://github.com/eash-misoni/MarkNest/blob/main/tests/serviceWorker.test.mjs">serviceWorker.test.mjs</a> です。個別の実行は <code>node --test tests/bookmarkService.test.mjs</code>、全体は <code>npm run check</code> を使います。</p>
+<h3>テストが失敗したら</h3>
+<p>維持すべき仕様が壊れた場合は実装を修正します。意図して承認された仕様変更ならテストを更新し、不要になった仮実装の専用テストは削除して構いません。単に成功させるために期待値を変更しません。変更理由と未確認事項は<a class="term-link" href="../terms/pull-request.html" title="用語解説：Pull Request（PR）">PR</a>に記録します。</p>
+<p>今後の正式画面にはブラウザ自動テスト等を必要に応じて検討します。自前DOM<a class="term-link" href="../terms/mock.html" title="用語解説：モック（mock）">モック</a>を画面ごとに拡張することは標準にしません。</p>
 <nav class="footnav" aria-label="関連記事"><span><a href="setup.html">← ローカル環境</a></span><span><a href="architecture.html">役割・構成 →</a></span></nav></article><footer class="footer">MarkNest Team Wiki v0.10 · r3仕様（2026-11-16） · ローカルHTML／用語ごとに独立ページ</footer></div></main></div><script src="../assets/site.js"></script></body></html>

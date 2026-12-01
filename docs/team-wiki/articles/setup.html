@@ -75,9 +75,10 @@ npm run check
 <p>以前の独立教材Bookmark Explorerのexplorerフォルダとは別です。練習用のHTMLページを開くだけの場合も、この拡張機能の読み込みは不要です。</p>
 <h2>6. 起動できたか確認する</h2>
 <p>Chrome右上の拡張機能アイコン（パズルの形）をクリックし、MarkNestを選びます。必要ならピン留めしてください。小さな画面が開きます。この画面をPopupと呼びます。</p>
-<p>現時点の最小起動画面では「JavaScriptの動作を確認」ボタンを押すと「JavaScriptの動作を確認できました。」と表示されます。画面が開き、ボタンが動くことが今回の起動確認です。</p>
-<p>Popup内を右クリックして「検証」を選び、開発者ツールの<a class="term-link" href="../terms/console.html" title="用語解説：Console（コンソール）">Console</a>タブを確認します。ここにはプログラムのログやエラーが表示されます。赤いエラーがある場合は内容を確認しましょう。</p>
-<p><strong>最小Popupの起動確認には<a class="term-link" href="../terms/aws.html" title="用語解説：AWS">AWS</a>接続や<a class="term-link" href="../terms/cognito.html" title="用語解説：Amazon Cognito">Cognito</a>トークンは不要です。</strong> 分類・ブックマーク操作・同期などの完成を確認する手順ではありません。実データを使う検証は、テスト専用Chromeプロフィールとダミーデータを用意してから行います。</p>
+<p>現在はブックマーク取得の動作確認用画面です。テスト専用Chromeプロファイルで入れ子のフォルダ・空フォルダ・ダミーリンクを用意し、取得ボタンを押して階層・保存名・URLが表示されるか確認します。正式画面へ置き換えた後は最新の本体READMEを優先します。</p>
+<p>Popup内を右クリックして「検証」を選び、<a class="term-link" href="../terms/console.html" title="用語解説：Console（コンソール）">Console</a>でエラーを確認します。Service Worker側のエラーは拡張機能管理画面のMarkNestカードにあるService Workerの検証リンクで確認します。停止中の表示だけなら通常の待機状態です。</p>
+<p>教材用Bookmark Explorerと本体MarkNestは別の拡張機能です。読み取り要求を送る前に、現在開いているPopupと検証画面が本体のものか確認します。受信先が存在しないエラーでは、再読み込み・Service Workerの登録・対象の拡張機能を確認します。</p>
+<p>クライアント開発にPythonの仮想環境は不要です。Node.jsと<a class="term-link" href="../terms/npm.html" title="用語解説：npm">npm</a>で準備します。<a class="term-link" href="../terms/aws.html" title="用語解説：AWS">AWS</a>や<a class="term-link" href="../terms/cognito.html" title="用語解説：Amazon Cognito">Cognito</a>接続も不要です。個人のブックマーク情報はログや<a class="term-link" href="../terms/pull-request.html" title="用語解説：Pull Request（PR）">PR</a>に貼らないでください。</p>
 <h2>7. コードを変更した後はどうする？</h2>
 <p>毎回<a class="term-link" href="../terms/clone.html" title="用語解説：clone（クローン）">clone</a>や拡張機能の新規登録をする必要はありません。作業用<a class="term-link" href="../terms/branch.html" title="用語解説：ブランチ（branch）">ブランチ</a>でファイルを編集して保存し、次の順番で確認します。</p>
 <ol>
